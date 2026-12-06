@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import { PwaRegister } from "@/components/pwa-register";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -8,12 +9,29 @@ const inter = Inter({
   weight: ["300", "400", "500", "600", "700", "800", "900"]
 });
 
+export const viewport: Viewport = {
+  themeColor: "#0f172a",
+};
+
 export const metadata: Metadata = {
-  title: "ChurchFlow | Administration & Dashboard",
-  description: "Portail administratif de ChurchFlow pour la gestion des membres, des groupes, des formations et des finances.",
+  title: "ChurchManager | Administration & Dashboard",
+  description: "Portail administratif de ChurchManager — Vase d'Honneur.",
+  applicationName: "ChurchManager",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "ChurchManager",
+  },
   icons: {
-    icon: "/favicon.ico",
-  }
+    icon: [
+      { url: "/favicon.ico" },
+      { url: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [
+      { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
 };
 
 import { SessionProvider } from "next-auth/react";
@@ -27,6 +45,7 @@ export default function RootLayout({
     <html lang="fr" suppressHydrationWarning>
       <body className={`${inter.variable} font-sans antialiased bg-background text-foreground`}>
         <SessionProvider>
+          <PwaRegister />
           {children}
         </SessionProvider>
       </body>
