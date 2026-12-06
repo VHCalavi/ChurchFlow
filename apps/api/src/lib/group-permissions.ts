@@ -13,13 +13,22 @@ export async function getManagedGroupIds(user: AuthenticatedUser): Promise<strin
     return null; // Full church-wide access
   }
 
+  let userEmail = user.email;
+  if (!userEmail && user.userId) {
+    const dbUser = await prisma.user.findUnique({
+      where: { id: user.userId },
+      select: { email: true },
+    });
+    userEmail = dbUser?.email ?? undefined;
+  }
+
   // Find member record associated with user
   const member = await prisma.member.findFirst({
     where: {
       churchId: user.churchId,
       OR: [
         ...(user.userId ? [{ userId: user.userId }, { user: { id: user.userId } }] : []),
-        ...(user.email ? [{ email: user.email }] : [])
+        ...(userEmail ? [{ email: userEmail }] : [])
       ]
     },
     include: {
