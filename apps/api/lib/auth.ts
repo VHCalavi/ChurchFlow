@@ -5,6 +5,7 @@ export type AuthenticatedUser = {
   churchId: string;
   roles: string[];
   userId: string;
+  email?: string;
 };
 
 export interface SessionLike {
@@ -12,6 +13,7 @@ export interface SessionLike {
     churchId?: unknown;
     roles?: unknown;
     id?: unknown;
+    email?: unknown;
   };
 }
 
@@ -27,6 +29,7 @@ export function getAuthUser(session: SessionLike | null): AuthenticatedUser | nu
     churchId: user.churchId,
     roles: Array.isArray(user.roles) ? (user.roles as string[]) : [],
     userId: typeof user.id === "string" ? user.id : "",
+    email: typeof user.email === "string" ? user.email : undefined,
   };
 }
 
