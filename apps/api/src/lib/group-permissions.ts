@@ -18,7 +18,8 @@ export async function getManagedGroupIds(user: AuthenticatedUser): Promise<strin
     where: {
       churchId: user.churchId,
       OR: [
-        ...(user.userId ? [{ userId: user.userId }, { user: { id: user.userId } }] : [])
+        ...(user.userId ? [{ userId: user.userId }, { user: { id: user.userId } }] : []),
+        ...(user.email ? [{ email: user.email }] : [])
       ]
     },
     include: {

@@ -132,7 +132,7 @@ export default function MeetingsPage() {
         const res = await fetch("/api/v1/meetings");
         const json = await res.json();
 
-        if (json.success && json.data && json.data.length > 0) {
+        if (json.success && Array.isArray(json.data)) {
           setMeetings(json.data);
 
           // Extraire tous les tags uniques
@@ -142,89 +142,13 @@ export default function MeetingsPage() {
           });
           setAllTags(Array.from(allTagsSet));
         } else {
-          const mockMeetings: Meeting[] = [
-            {
-              id: "m1",
-              title: "Culte de Célébration (Grande Rentrée)",
-              description: "Culte dominical d'impact",
-              type: "CULTE",
-              date: "2026-05-24T08:00:00Z",
-              location: "Temple Principal",
-              notes: "Prédicateur : Pasteur Paul",
-              isActive: true,
-              tags: ["Louange", "Celebration"],
-              _count: { attendees: 320 },
-            },
-            {
-              id: "m2",
-              title: "Temps de Prière - Gethsémané",
-              description: "Prière collective et intercession",
-              type: "TEMPS_DE_PRIERE",
-              date: "2026-05-22T19:00:00Z",
-              location: "Temple & En Ligne (Zoom)",
-              notes: "Thème : Percée Divine",
-              isActive: true,
-              tags: ["Priere", "Intercession"],
-              _count: { attendees: 145 },
-            },
-            {
-              id: "m3",
-              title: "Répétition de la Chorale",
-              description: "Préparation des cantiques de louange",
-              type: "REPETITION",
-              date: "2026-05-23T16:00:00Z",
-              location: "Salle de Musique",
-              notes: "Présence obligatoire de tous les chantres",
-              isActive: true,
-              tags: ["Musique", "Louange"],
-              _count: { attendees: 30 },
-            },
-            {
-              id: "m4",
-              title: "Agape de la Tribu de Juda",
-              description: "Repas fraternel et communion",
-              type: "AGAPE",
-              date: "2026-05-30T12:00:00Z",
-              location: "Espace Vert / Jardin",
-              notes: "Chaque famille apporte un plat",
-              isActive: true,
-              tags: ["Communauté", "Repas"],
-              _count: { attendees: 80 },
-            },
-          ];
-          setMeetings(mockMeetings);
-
-          // Extraire tous les tags uniques
-          const allTagsSet = new Set<string>();
-          mockMeetings.forEach((meeting) => {
-            meeting.tags.forEach((tag) => allTagsSet.add(tag));
-          });
-          setAllTags(Array.from(allTagsSet));
+          setMeetings([]);
+          setAllTags([]);
         }
       } catch (err) {
         console.error(err);
-        const mockMeetings: Meeting[] = [
-          {
-            id: "m1",
-            title: "Culte de Célébration (Grande Rentrée)",
-            description: "Culte dominical d'impact",
-            type: "CULTE",
-            date: "2026-05-24T08:00:00Z",
-            location: "Temple Principal",
-            notes: "Prédicateur : Pasteur Paul",
-            isActive: true,
-            tags: ["Louange", "Celebration"],
-            _count: { attendees: 320 },
-          },
-        ];
-        setMeetings(mockMeetings);
-
-        // Extraire tous les tags uniques
-        const allTagsSet = new Set<string>();
-        mockMeetings.forEach((meeting) => {
-          meeting.tags.forEach((tag) => allTagsSet.add(tag));
-        });
-        setAllTags(Array.from(allTagsSet));
+        setMeetings([]);
+        setAllTags([]);
       } finally {
         setLoading(false);
       }
@@ -279,44 +203,17 @@ export default function MeetingsPage() {
         setSelectedGroupIds([]);
         setIsModalOpen(false);
       } else {
-        const mockNew: Meeting = {
-          id: String(Date.now()),
-          title,
-          description: description || null,
-          type,
-          date: date,
-          location: location || null,
-          notes: notes || null,
-          tags,
-          groupIds: selectedGroupIds,
-          isActive: true,
-          _count: { attendees: 0 },
-        };
-        setMeetings((prev) => [mockNew, ...prev]);
-        showNotification("Rencontre planifiée localement !", "success");
-        setIsModalOpen(false);
+        showNotification(
+          data.error || "Impossible de planifier la rencontre.",
+          "error",
+        );
       }
     } catch (err) {
       console.error(err);
-      const mockNew: Meeting = {
-        id: String(Date.now()),
-        title,
-        description: description || null,
-        type,
-        date: date,
-        location: location || null,
-        notes: notes || null,
-        tags,
-        groupIds: selectedGroupIds,
-        isActive: true,
-        _count: { attendees: 0 },
-      };
-      setMeetings((prev) => [mockNew, ...prev]);
       showNotification(
-        "Erreur de connexion. Rencontre planifiée localement.",
-        "success",
+        "Erreur de connexion lors de la planification de la rencontre.",
+        "error",
       );
-      setIsModalOpen(false);
     } finally {
       setSubmitting(false);
     }
