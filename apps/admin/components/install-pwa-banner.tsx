@@ -33,10 +33,6 @@ export function InstallPwaBanner() {
 
     if (!isIos && !isAndroid) return;
 
-    const wasDismissed =
-      window.sessionStorage.getItem("pwa_banner_dismissed") === "1";
-    if (wasDismissed) return;
-
     setPlatform(isIos ? "ios" : "android");
     setDismissed(false);
 
@@ -65,7 +61,6 @@ export function InstallPwaBanner() {
   if (dismissed || !platform) return null;
 
   const handleDismiss = () => {
-    window.sessionStorage.setItem("pwa_banner_dismissed", "1");
     setDismissed(true);
   };
 
